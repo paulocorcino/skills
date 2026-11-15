@@ -41,6 +41,7 @@ from typing import TYPE_CHECKING
 sys.dont_write_bytecode = True  # a run writes nothing into this folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the sibling files, under `python -I` too
 
+from formats import oxlint_listed
 from narrow import items, jsonc, obj, read, text
 
 if TYPE_CHECKING:
@@ -119,7 +120,7 @@ def names_oxlint(raw: str) -> list[str]:
     keys = list(obj(cfg.get("rules")))
     for override in items(cfg.get("overrides")):
         keys += list(obj(obj(override).get("rules")))
-    return [key if "/" in key else f"eslint/{key}" for key in keys]
+    return [oxlint_listed(key) for key in keys]
 
 
 def names_ruff(raw: str) -> list[str]:
@@ -213,6 +214,7 @@ REGISTRY = {
     "eslint": "npm:eslint",
     "knip": "npm:knip",
     "jscpd": "npm:jscpd",
+    "eslint-plugin-no-comment-slop": "npm:eslint-plugin-no-comment-slop",
     "ruff": "pypi:ruff",
     "mypy": "pypi:mypy",
     "pyright": "pypi:pyright",

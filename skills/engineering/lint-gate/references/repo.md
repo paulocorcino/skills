@@ -64,6 +64,22 @@ The checks that hold for every stack. Each row is measured like a lint rule: its
 | Changelog | one fragment per pull request, checked by CI |
 | Internal words in user-facing text | a check written for the project (an issue number or a decision id in an error message) |
 
+## Comments
+
+A comment is prose no checker reads. When the code changes and the comment does not, nothing fails, and a comment that explains a workaround is often the only trace of a defect left in place (class Excuse, SKILL.md § Rule classes). The code says what it does: a name, a type, a function cut along its responsibility, an assertion, a test. What no code can carry goes into a form the gate reads or asks for.
+
+| Check | Tool |
+|---|---|
+| No new comment | `tally.py comments <source paths> --ext <every stack's extensions> --base <merge base>` in the gate and in CI: a comment line the change adds fails; a line it only moves does not |
+| The comments the code holds only go down | the same command with `--expect N` in place of `--base`, N the count today (strategy: count ratchet) |
+| The forms the gate reads are not comments | not sites: a directive in the exact form its tool reads (a suppression with its reason), a block that opens with the marker of an unchecked invariant (`SAFETY:`), the license header, a shebang |
+| Docs on the public API | with the docs family on (a published library), `--ignore comments:doc` in both commands: the docs that family asks for stay; with it off, a doc comment is a comment |
+
+- **Measure**: `tally.py comments <source paths> --ext <exts> --scope-depth 2 --json <scratch>/comments.json` from the repo root. Each comment line is one site, under `comments:line`, `comments:trailing` or `comments:doc` (Python docstrings included; a bare string statement that is not a docstring is `comments:line`). Its curve is that count, rule by rule. Pass the source folders: on a Tauri app the whole repo held 14,818 comment lines, most of them in a vendored folder, and `src` with `src-tauri` held 6,024.
+- **The scan is lexical**: it skips strings, template literals, raw strings and regex literals, so a `//` inside a string is code. Measured on the same app: every line opening with `//` or `#` that was not a site was a directive or part of a `SAFETY:` block.
+- **The copy of the scripts** is left out of both commands by path, with the reason: it is the skill's code, and its docstrings are its `--help`.
+- **Fix**: the recipe of class Excuse, cut into slices by scope like any Fix then flip. A deletion changes no behavior, so a slice is cheap to review. A comment that excuses a defect leaves only with the defect: the defect is fixed in its class's phase, or becomes an inline exception with its reason, counted by its ratchet.
+
 ## Flow
 
 | Check | Form |
@@ -117,8 +133,11 @@ The ways to turn the gate green without fixing the code. Each one is `closed by 
 | A fake reason on an exception | open: a ratchet counts the exceptions, and a human reads each new one |
 | A new site of a rule on the debt list: the rule is off, so its debt grows unseen | `tally.py added` over a draft run, against the merge base: a site on a line the change adds fails (SKILL.md step 5) |
 | A step that passes when its tool is missing or fails (`\|\| true`, `command -v x &&`, `continue-on-error: true`, `set +e`, a skip when not installed) | each tool runs from the lockfile or the tools module, so a missing one fails its step; the pattern below over the gate script and the CI files, held by `--expect` at its count, each match with its reason beside it |
+| Prose moved out of a comment to pass the comment check: into a string, a bare string statement, a name | a bare string statement in Python is `comments:line`; a string or a name that carries prose is open: a human reads it |
+| Prose dressed as a directive or a marker block (`SAFETY:` over a workaround) | a ratchet that counts the marker blocks (`tally.py pattern 'SAFETY:' --ext <exts> --expect N`); a directive's reason is the row of a fake reason above |
+| A comment rule left out with `--ignore` | the gate's command is a config: the agent hook refuses an unasked edit, and `--ignore comments:doc` stands only beside the docs family's decision |
 
-The pattern of the last row: `tally.py pattern '\|\|\s*(true\b|:|exit 0)|continue-on-error:\s*true|command -v |set \+e' <gate script> <CI folder> --ext <their extensions> --expect <N>`.
+The pattern of the row on a step that passes when its tool fails: `tally.py pattern '\|\|\s*(true\b|:|exit 0)|continue-on-error:\s*true|command -v |set \+e' <gate script> <CI folder> --ext <their extensions> --expect <N>`.
 
 ## Agent docs
 

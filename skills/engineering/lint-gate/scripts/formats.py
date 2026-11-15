@@ -103,6 +103,26 @@ def parse_clippy(raw: str) -> Iterator[Hit]:
             yield _clippy_hit(code, msg)
 
 
+_OXLINT_ALIAS = {"react-hooks": "react", "typescript-eslint": "typescript"}
+
+
+def oxlint_listed(name: str) -> str:
+    """A rule as `oxlint --rules` lists it, `scope/rule`, from any form oxlint reads:
+    a config key (`jsx-a11y/alt-text`, `react-hooks/exhaustive-deps`,
+    `@typescript-eslint/no-explicit-any`, a bare `no-console`) or a diagnostic code
+    (`jsx-a11y(alt-text)`)."""
+    m = re.fullmatch(r"([@\w-]+)\((.+)\)", name)
+    scope, rule = (m.group(1), m.group(2)) if m else (name.rpartition("/")[::2])
+    scope = scope.lstrip("@") or "eslint"
+    return f"{_OXLINT_ALIAS.get(scope, scope).replace('-', '_')}/{rule}"
+
+
+def oxlint_key(listed: str) -> str:
+    """A listed rule as a config key: `eslint/` dropped, the scope as plugins spell it."""
+    scope, rule = listed.split("/", 1)
+    return rule if scope == "eslint" else f"{scope.replace('_', '-')}/{rule}"
+
+
 def parse_oxlint(raw: str) -> Iterator[Hit]:
     for item in items(obj(json.loads(raw)).get("diagnostics")):
         diag = obj(item)

@@ -276,6 +276,9 @@ OXLINT_RULES: list[Json] = [
     {"scope": "typescript", "value": "no-explicit-any", "category": "restriction"},
     {"scope": "typescript", "value": "no-namespace", "category": "restriction"},
     {"scope": "unicorn", "value": "no-null", "category": "restriction"},
+    {"scope": "jsx_a11y", "value": "alt-text", "category": "correctness"},
+    {"scope": "jsx_a11y", "value": "no-autofocus", "category": "correctness"},
+    {"scope": "react", "value": "exhaustive-deps", "category": "correctness"},
 ]
 OXLINT_CONFIG = """{
   // the repo's config today
@@ -285,7 +288,8 @@ OXLINT_CONFIG = """{
 }
 """
 OXLINT_DRAFT = """{
-  "rules": {"no-console": "error", "typescript/no-explicit-any": "error", "no-such-rule": "error"}
+  "rules": {"no-console": "error", "typescript/no-explicit-any": "error", "no-such-rule": "error",
+            "jsx-a11y/alt-text": "error", "react-hooks/exhaustive-deps": "error"}
 }
 """
 

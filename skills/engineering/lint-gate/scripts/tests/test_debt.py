@@ -122,6 +122,24 @@ class Writers(ScriptCase):
         self.assertIn('// debt: 1 site; its options are in draft.json\n"no-console": "off",', out)
         self.assertNotIn("no-alert", out, "a rule its category turns on needs no line")
 
+    def test_oxlint_reads_a_plugin_as_the_config_spells_it(self) -> None:
+        """The rule list names the scope `jsx_a11y`; a config and a diagnostic say `jsx-a11y`,
+        and the hooks rules come out of the tool as `react-hooks(...)`."""
+        self.write(
+            "jsx.t.json",
+            '{"jsx-a11y(alt-text)": ["a.tsx:1:1"],'
+            ' "react-hooks(exhaustive-deps)": ["a.tsx:2:1", "a.tsx:3:1"]}',
+        )
+        self.write("rc.json", '{"plugins": ["typescript"], "categories": {"correctness": "error"}}')
+        ran = self.script(
+            "debt.py", "oxlint", "--rules", "oxlint-rules.json", "--config", "rc.json",
+            "--sites", "jsx.t.json", "--plugins", "react,jsx-a11y",
+        )  # fmt: skip
+        self.assertIn('"plugins": ["jsx-a11y", "react", "typescript"],', ran.out)
+        self.assertIn('// debt: 1 site\n"jsx-a11y/alt-text": "off",', ran.out)
+        self.assertIn('// debt: 2 sites\n"react/exhaustive-deps": "off",', ran.out)
+        self.assertIn("3 rules come on: 1 with no site, 2 debt (3 sites)", ran.err)
+
     def test_oxlint_fails_on_a_target_rule_the_tool_does_not_list(self) -> None:
         ran = self.script(
             "debt.py", "oxlint", "--rules", "oxlint-rules.json", "--config", "oxlintrc.json",

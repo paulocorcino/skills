@@ -9,6 +9,7 @@ A site is one (rule, file, line, column); `formats.py` reads each tool.
   tally.py pattern REGEX [PATH...] --ext .rs,.ts [--expect N] [--scope-depth N]
   tally.py sizes [PATH...] --ext .py,.ts [--lines 300,400,500,700] [--width 80,100,120]
   tally.py added FORMAT OUTPUT --base REF [--ignore RULE,RULE]
+  tally.py comments [PATH...] --ext .rs,.ts,.py,.go [--expect N] [--base REF [--ignore RULE]]
 
 OUTPUT is the file the tool wrote (`-` for stdin). FORMAT is one of:
 
@@ -71,6 +72,15 @@ function reordered, a reformat; `added.py` has the rule). --ignore leaves out
 rules that report a line the change did not write (complexity at the `def`: a
 baseline holds those).
 
+`comments` counts the comment lines of the tracked files, one site per line,
+as `comments:line`, `comments:trailing` and `comments:doc`; directives, the
+blocks that open with the marker of an unchecked invariant (`--marker`,
+`SAFETY` by default) and the license header are not sites (`comments.py` has
+the rules). With --expect it is the ratchet of the comments the code holds;
+with --base it fails on each comment line the change adds against REF, moves
+left out as in `added`. --ignore leaves rules out of both (`comments:doc` where
+the docs family is on: the docs it asks for are not comments to cut).
+
 Warnings on stderr mean the count is incomplete: the tool reported a parse or
 build error, so part of the code was never checked.
 """
@@ -89,6 +99,7 @@ sys.dont_write_bytecode = True  # a run writes nothing into this folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the sibling files, under `python -I` too
 
 import added
+import comments
 from formats import PARSERS, Site, hits_of
 from narrow import csv, items, obj, warn
 
@@ -215,10 +226,12 @@ def cmd_curve(argv: list[str]) -> int:
     return 0
 
 
-def tracked(paths: list[str], ext: str) -> list[str]:
-    """The files git tracks under the paths with one of the extensions; none, with a warning."""
+def tracked(paths: list[str], ext: str, *, untracked: bool = False) -> list[str]:
+    """The files git tracks under the paths with one of the extensions; none, with a warning.
+    With `untracked`, the files git does not track yet too (new code)."""
+    others = ["--cached", "--others", "--exclude-standard"] if untracked else []
     listed = subprocess.run(
-        ["git", "ls-files", "--", *paths],
+        ["git", "ls-files", *others, "--", *paths],
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -258,6 +271,56 @@ def cmd_pattern(argv: list[str]) -> int:
     if not files:
         return 1
     sites = _matches(files, args.regex)
+    print(f"{len(files)} files read")
+    print_table(sites, args.scope_depth)
+    return ratchet(len(sites), args.expect)
+
+
+def _comment_sites(files: list[str], marker: str) -> set[Site]:
+    sites: set[Site] = set()
+    for file in files:
+        body = Path(file).read_text(encoding="utf-8", errors="replace")
+        for c in comments.counted(body, Path(file).suffix, marker):
+            rule = comments.rule_of(c)
+            sites.update((rule, file, n, c.col) for n in range(c.line, c.end + 1))
+    return sites
+
+
+def _new_comments(sites: set[Site], base: str) -> int:
+    """`--base`: the comment lines the change writes, moves left out, fail."""
+    new = added.added_lines(base)
+    hits = sorted(s for s in sites if s[2] in new.lines.get(s[1], ()))
+    for rule, file, line, col in hits:
+        print(f"{file}:{line}:{col}: {rule}")
+    verdict = "; say it in the code, or as an exception's reason, a doc or an ADR" if hits else ""
+    print(f"{len(hits)} comment lines this change adds{verdict}")
+    return 1 if hits else 0
+
+
+def cmd_comments(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(prog="tally.py comments")
+    ap.add_argument("paths", nargs="*", default=["."])
+    ap.add_argument("--ext", required=True, help="comma-separated, e.g. .rs,.ts,.py,.go")
+    ap.add_argument("--expect", type=int)
+    ap.add_argument("--scope-depth", type=int)
+    ap.add_argument("--json", help="write the sites to this file, for `diff`")
+    ap.add_argument("--marker", default="SAFETY", help="the marker of an unchecked invariant")
+    ap.add_argument("--base", help="fail on each comment line the change adds against REF")
+    ap.add_argument("--ignore", default="", help="rules left out, comma-separated")
+    args = ap.parse_intermixed_args(argv)
+    unknown = [ext for ext in csv(args.ext) if ext not in comments.LANGUAGES]
+    if unknown:
+        known = ", ".join(sorted(comments.LANGUAGES))
+        sys.exit(f"no comment syntax for {', '.join(unknown)}; known: {known}")
+    files = tracked(args.paths, args.ext, untracked=args.base is not None)
+    if not files:
+        return 1
+    skip = set(csv(args.ignore))
+    sites = {site for site in _comment_sites(files, args.marker) if site[0] not in skip}
+    if args.json:
+        dump(sites, args.json)
+    if args.base:
+        return _new_comments(sites, args.base)
     print(f"{len(files)} files read")
     print_table(sites, args.scope_depth)
     return ratchet(len(sites), args.expect)
@@ -325,6 +388,7 @@ def cmd_plain(argv: list[str]) -> int:
 
 COMMANDS = {
     "added": added.main,
+    "comments": cmd_comments,
     "curve": cmd_curve,
     "pattern": cmd_pattern,
     "sizes": cmd_sizes,

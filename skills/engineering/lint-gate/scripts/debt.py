@@ -75,6 +75,7 @@ sys.dont_write_bytecode = True  # a run writes nothing into this folder
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the sibling files, under `python -I` too
 
 import debtlist
+from formats import oxlint_key, oxlint_listed
 from narrow import csv, items, jsonc, load, obj, read, text, texts
 
 if TYPE_CHECKING:
@@ -123,25 +124,17 @@ def summary(what: str, debts: Ranked, noise: dict[str, str]) -> str:
 # ---- oxlint ----------------------------------------------------------------
 
 
-def _oxlint_name(rule: str) -> str:
-    """A tally's `scope(rule)` as the config's `scope/rule`."""
-    m = re.fullmatch(r"([\w-]+)\((.+)\)", rule)
-    return f"{m.group(1)}/{m.group(2)}" if m else rule
-
-
-def _full(name: str) -> str:
-    return name if "/" in name else f"eslint/{name}"
-
-
-def _key(name: str) -> str:
-    return name.split("/", 1)[1] if name.startswith("eslint/") else name
+_full = oxlint_listed
+_key = oxlint_key
 
 
 def _active(listing: list[tuple[str, str, str]], plugins: set[str], cats: set[str]) -> set[str]:
+    """The rules a config turns on; a plugin named as the config spells it (`jsx-a11y`)."""
+    scopes = {plugin.replace("-", "_") for plugin in plugins}
     return {
         name
         for name, scope, category in listing
-        if (scope in plugins or scope == "eslint") and category in cats
+        if (scope in scopes or scope == "eslint") and category in cats
     }
 
 
@@ -254,7 +247,7 @@ def oxlint(args: argparse.Namespace) -> int:
     coming = _oxlint_coming(args)
     if coming is None:
         return 1
-    sites = {rule: len(locs) for rule, locs in union(args.sites, _oxlint_name).items()}
+    sites = {rule: len(locs) for rule, locs in union(args.sites, oxlint_listed).items()}
     noise = noise_of(args.noise)
     off, debt, rest = _oxlint_kinds(coming.fresh, sites, noise)
     out = [
