@@ -30,11 +30,13 @@ The skills work in Claude Code, Codex, Cursor and other agents that read the [Ag
 | [database-sync](./skills/database/database-sync/SKILL.md) | Brings into the repo the changes someone made directly in the live database. Changes that need a person's decision wait for that decision |
 | [database-audit](./skills/database/database-audit/SKILL.md) | Finds what costs the most in the database and what is broken. Every finding comes with numbers |
 
-**[SAP](./skills/sap/README.md)**: design SAP Fiori screens before you build them.
+**[SAP](./skills/sap/README.md)**: design SAP Fiori screens before you build them, and give SAPUI5 repos the gates an agent needs.
 
 | Skill | What it does |
 |---|---|
 | [prototype-ui5](./skills/sap/prototype-ui5/SKILL.md) | Builds a clickable SAPUI5 prototype with fake data by conversation, checks it in a browser, and records each design decision with the Fiori guideline section it came from |
+| [ui5-repo-baseline](./skills/sap/ui5-repo-baseline/SKILL.md) | Brings a SAPUI5 / Fiori / CAP repo to a strict baseline: linters, pinned CI, secret scanning, headless tests, an OData mock server with data, a script that checks services against SAP's sources, and `AGENTS.md`. It merges into what the repo already has |
+| [ui5-ts-migration](./skills/sap/ui5-ts-migration/SKILL.md) | Checks whether a JavaScript SAPUI5 app can move to TypeScript and plans it as tracer-bullet tickets, with every file assigned to one ticket |
 
 ## Install
 
