@@ -1,0 +1,43 @@
+{
+  "_version": "1.60.0",
+  "sap.app": {
+    "id": "proto.app",
+    "type": "application",
+    "title": "{{appTitle}}",
+    "applicationVersion": { "version": "0.0.1" },
+    "i18n": { "bundleName": "proto.app.i18n.i18n", "supportedLocales": [""], "fallbackLocale": "" }
+  },
+  "sap.ui": { "technology": "UI5", "deviceTypes": { "desktop": true, "tablet": true, "phone": true } },
+  "sap.ui5": {
+    "dependencies": { "minUI5Version": "1.120.0", "libs": { "sap.m": {}, "sap.f": {}, "sap.uxap": {}, "sap.ui.layout": {} } },
+    "models": {
+      "i18n": { "type": "sap.ui.model.resource.ResourceModel", "settings": { "bundleName": "proto.app.i18n.i18n", "supportedLocales": [""], "fallbackLocale": "" } }
+    },
+    "rootView": { "viewName": "proto.app.view.App", "type": "XML", "id": "app" },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "type": "View",
+        "viewType": "XML",
+        "path": "proto.app.view",
+        "controlId": "app",
+        "controlAggregation": "pages",
+        "async": true
+      },
+      "routes": [
+        { "name": "list", "pattern": ":?query:", "target": [] },
+        { "name": "detail", "pattern": "items/{id}:?query:", "target": [] }
+      ],
+      "targets": {
+        "list": { "name": "List", "id": "list", "level": 1 },
+        "detail": { "name": "Detail", "id": "detail", "level": 2 }
+      }
+    },
+    "config": {
+      "screens": [
+        { "route": "list", "name": "Item list", "variants": [ { "key": "A", "name": "Table", "target": "list" } ] },
+        { "route": "detail", "name": "Item detail", "params": { "id": "1000001" } }
+      ]
+    }
+  }
+}

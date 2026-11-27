@@ -1,0 +1,34 @@
+<mvc:View controllerName="proto.app.controller.Detail" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"
+  xmlns:uxap="sap.uxap" xmlns:form="sap.ui.layout.form">
+  <uxap:ObjectPageLayout id="page" upperCaseAnchorBar="false">
+    <uxap:headerTitle>
+      <uxap:ObjectPageDynamicHeaderTitle>
+        <uxap:breadcrumbs>
+          <Breadcrumbs>
+            <Link text="{i18n>itemsTitle}" press=".onNavBack"/>
+          </Breadcrumbs>
+        </uxap:breadcrumbs>
+        <uxap:heading><Title text="{name}" wrapping="true"/></uxap:heading>
+        <uxap:expandedContent><Text text="{id}"/></uxap:expandedContent>
+      </uxap:ObjectPageDynamicHeaderTitle>
+    </uxap:headerTitle>
+    <uxap:headerContent>
+      <ObjectStatus title="{i18n>colStatus}" text="{statusText}" state="{state}"/>
+      <ObjectNumber number="{amount}" unit="{currency}" emphasized="true"/>
+    </uxap:headerContent>
+    <uxap:sections>
+      <uxap:ObjectPageSection title="{i18n>sectionGeneral}">
+        <uxap:subSections>
+          <uxap:ObjectPageSubSection>
+            <form:SimpleForm editable="false" layout="ColumnLayout">
+              <Label text="{i18n>colName}"/>
+              <Text text="{name}"/>
+              <Label text="{i18n>colStatus}"/>
+              <ObjectStatus text="{statusText}" state="{state}"/>
+            </form:SimpleForm>
+          </uxap:ObjectPageSubSection>
+        </uxap:subSections>
+      </uxap:ObjectPageSection>
+    </uxap:sections>
+  </uxap:ObjectPageLayout>
+</mvc:View>

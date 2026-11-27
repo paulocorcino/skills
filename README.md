@@ -30,6 +30,12 @@ The skills work in Claude Code, Codex, Cursor and other agents that read the [Ag
 | [database-sync](./skills/database/database-sync/SKILL.md) | Brings into the repo the changes someone made directly in the live database. Changes that need a person's decision wait for that decision |
 | [database-audit](./skills/database/database-audit/SKILL.md) | Finds what costs the most in the database and what is broken. Every finding comes with numbers |
 
+**[SAP](./skills/sap/README.md)**: design SAP Fiori screens before you build them.
+
+| Skill | What it does |
+|---|---|
+| [prototype-ui5](./skills/sap/prototype-ui5/SKILL.md) | Builds a clickable SAPUI5 prototype with fake data by conversation, checks it in a browser, and records each design decision with the Fiori guideline section it came from |
+
 ## Install
 
 Use the [skills CLI](https://github.com/vercel-labs/skills) (Node 22.20 or newer). Run it from your project:

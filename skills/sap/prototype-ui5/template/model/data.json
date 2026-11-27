@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "id": "1000001", "name": "Sample item with a deliberately long label to test truncation", "statusText": "Open", "state": "Information", "amount": 1250.5, "currency": "EUR" },
+    { "id": "1000002", "name": "Sample item", "statusText": "Approved", "state": "Success", "amount": 98000, "currency": "EUR" },
+    { "id": "1000003", "name": "Sample item", "statusText": "Rejected", "state": "Error", "amount": 0, "currency": "EUR" }
+  ]
+}

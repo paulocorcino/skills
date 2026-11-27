@@ -1,0 +1,32 @@
+<mvc:View controllerName="proto.app.controller.List" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.f">
+  <f:DynamicPage id="page" headerExpanded="true">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading><Title text="{i18n>appTitle}"/></f:heading>
+      </f:DynamicPageTitle>
+    </f:title>
+    <f:content>
+      <Table id="items" items="{/items}" growing="true" noDataText="{i18n>noData}">
+        <headerToolbar>
+          <OverflowToolbar>
+            <Title text="{i18n>itemsTitle}" level="H2"/>
+          </OverflowToolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colName}"/></Column>
+          <Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}"/></Column>
+          <Column hAlign="End"><Text text="{i18n>colAmount}"/></Column>
+        </columns>
+        <items>
+          <ColumnListItem type="Navigation" press=".onItemPress">
+            <cells>
+              <ObjectIdentifier title="{name}" text="{id}"/>
+              <ObjectStatus text="{statusText}" state="{state}"/>
+              <ObjectNumber number="{amount}" unit="{currency}"/>
+            </cells>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </f:content>
+  </f:DynamicPage>
+</mvc:View>
