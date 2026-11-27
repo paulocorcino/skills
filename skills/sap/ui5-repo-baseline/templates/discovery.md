@@ -6,11 +6,11 @@ Gives humans and agents one read-only way to check SAP integration contracts aga
 
 | Command | Source | Answers | Needs |
 | --- | --- | --- | --- |
-| `hub <API…>` | SAP Business Accelerator Hub catalog (`api.sap.com/odata/1.0/catalog.svc`, `$filter` by name) | Published or not, version, `ACTIVE`/`DEPRECATED` with date, successor | Network only |
+| `hub <API…>` | SAP Business Accelerator Hub catalog (`api.sap.com/odata/1.0/catalog.svc`, `$filter` by name, in both editions' naming) | Published or not per edition (Public Cloud; on-premise/Private Cloud), version, `ACTIVE`/`DEPRECATED` with date, successor | Network only |
 | `catalog [text]` | The target system's Gateway catalog (`/sap/opu/odata/IWFND/CATALOGSERVICE;v=2/ServiceCollection`) | Which OData V2 services exist on *this* system and release | SAP credentials |
 | `metadata <dataSource…>` | The target system's `$metadata` for a manifest dataSource | The exact contract, written to the dataSource's `localUri` (or `webapp/localService/<service>/metadata.xml`, printing the `localUri` to add) | SAP credentials |
 
-The Hub describes SAP S/4HANA Cloud Public Edition. For Private Cloud and on-premise targets, the system's own catalog and `$metadata` are the authority on what is available; the Hub state still tells which APIs have successors.
+The Hub publishes two S/4HANA editions: Public Cloud APIs under the service name (package `SAPS4HANACloud`), and on-premise / Private Cloud APIs as `OP_<service>_0001` or `sap-s4-OP_<service>-v1` (package `S4HANAOPAPI`); `hub` looks up every form and labels each result with its edition. Read the line for the target backend: the two editions can differ in state and successor (`API_PURCHASEREQ_PROCESS_SRV` is deprecated in both, with a successor named only for Public Cloud). The system's own catalog and `$metadata` remain the authority on what *this* system has installed.
 
 The script only reads catalogs and `$metadata`: no entity data (so no business data enters an agent's context) and no writes.
 
@@ -25,7 +25,7 @@ For a corporate TLS chain, set `NODE_EXTRA_CA_CERTS` to the CA bundle. Agents ru
 
 ## Use during this baseline
 
-- Step 1: run `node scripts/sap-discover.mjs hub <service…>` for every OData dataSource in the manifest (service name = last segment of the `uri`, without `;` parameters). Put each `DEPRECATED` service with its successor, and each service not in the Hub, in the final report as a follow-up; change no service.
+- Step 1: run `node scripts/sap-discover.mjs hub <service…>` for every OData dataSource in the manifest (service name = last segment of the `uri`, without `;` parameters). Put each service that is `DEPRECATED` in the target backend's edition, with its successor, and each service not in the Hub, in the final report as a follow-up; change no service.
 - Step 4, mock server: when credentials exist, `metadata` fills the dataSources that have no local `$metadata` (`templates/mockserver.md`).
 - Without credentials, run only `hub` and record "system catalog not checked" in the report.
 

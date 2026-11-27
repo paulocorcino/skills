@@ -9,13 +9,35 @@ Ask a coding agent for an SAP Fiori screen and you get something that looks like
 
 The agent also cannot read SAP's Fiori design guidelines: the website refuses automated access. So it guesses, and cites pages it never read.
 
+Before any screen, there is a product to decide. Asked for "an approval app", an agent writes one, even when a standard SAP app already does the job, the service it needs is not released, or the delay it should fix has another cause.
+
 The same gap shows up in the repository itself. An agent working on a SAPUI5 app needs a lint gate it cannot talk its way around, tests that run without a browser window, a backend it can call without the SAP system, and a trusted answer to "is this OData service still released?". Without those, it writes code nobody can check.
 
 | Skill | Use it when | What you get |
 |---|---|---|
+| **[grill-sap-spec](./grill-sap-spec/SKILL.md)** | A team wants to build something on SAP and needs to decide what | A shaped product proposal on top of a `SPEC.md`: standard first, every need classified (Standard, Build, Dependency by WRICEF type, Out), the data each screen needs mapped to released sources, every SAP fact cited, and the open items that could change it |
 | **[prototype-ui5](./prototype-ui5/SKILL.md)** | A team needs to design SAP Fiori screens before building them | A clickable SAPUI5 prototype with fake data, checked in a browser, and a `DESIGN.md` where every decision cites the guideline section it came from |
 | **[ui5-repo-baseline](./ui5-repo-baseline/SKILL.md)** | A SAPUI5 / Fiori / CAP repo is about to get agent-written code | Strict linters, pinned CI, secret scanning, a headless `npm test`, an OData mock server with data, a service-discovery script, methodology docs and `AGENTS.md`, merged into what the repo already has |
 | **[ui5-ts-migration](./ui5-ts-migration/SKILL.md)** | A JavaScript SAPUI5 app should move to TypeScript | An eligibility verdict and an epic of tracer-bullet tickets, with every JavaScript file assigned to one ticket and the blocking order explicit |
+
+---
+
+## grill-sap-spec: shape the product before the screens
+
+The agent interviews the key user or the SAP analyst in rounds, and looks up every fact it can before asking.
+
+- **Standard first.** It searches the SAP Fiori Apps Library for the standard apps of the step and release, the SAP Business Accelerator Hub for the release state of each API in both S/4HANA editions, and the SAP Help Portal, through a bundled read-only script with no login. A gap below clean core level A earns an ADR.
+- **A shaped proposal.** Rough (no screens yet), solved (what is configured, built and provided by the backend, with a fallback and the finding that triggers it) and bounded (the appetite and the no-gos). You approve it or reshape it.
+- **The data behind the screen.** What each persona must see is mapped to the SAP object, field and OData service, with the clean core level of every source a custom app would consume.
+- **Will it reach the outcome?** The proposal names the cause it acts on and where the before and after values are measured.
+- **Honest drafts, resumed later.** What the session cannot settle becomes a typed open item (research, ask, prototype, task); the next session applies the answers and reshapes the proposal.
+
+It writes files only after you approve the batch and never commits. When a screen question is open, it hands off to `prototype-ui5`.
+
+### What it needs
+
+- Node.js 18 or later and network access to the three SAP catalogues.
+- Optional: a repository set up by `ui5-repo-baseline`, whose `sap:discover` reads the customer system's catalog and `$metadata`.
 
 ---
 
@@ -51,7 +73,7 @@ The skill reads the repo first and merges into what is there: an existing CI wor
 - **Pinned everything.** Exact package versions, GitHub Actions by commit SHA (the peeled commit for annotated tags), the newest tool versions whose Node engine matches `.nvmrc`.
 - **Tests an agent can run.** `npm test` ends on its own; the interactive run moves to `test:open`. Every example test is seen failing under a named mutation before it counts.
 - **A backend without the backend.** An OData mock server (`sap-fe-mockserver`) next to any existing mock, generated with SAP's tool and corrected where the tool gets an existing project wrong, then populated with fictitious data for the entity sets and function imports the app actually uses.
-- **Trusted sources for services.** `scripts/sap-discover.mjs` checks each OData service in the SAP Business Accelerator Hub (state, deprecation date, successor) and, once a person configures credentials (environment, a git-ignored `.env.sap`, or a system saved in SAP Fiori tools), reads the system's service catalog and `$metadata`. It never reads business data.
+- **Trusted sources for services.** `scripts/sap-discover.mjs` checks each OData service in the SAP Business Accelerator Hub in both S/4HANA editions (state, deprecation date, successor) and, once a person configures credentials (environment, a git-ignored `.env.sap`, or a system saved in SAP Fiori tools), reads the system's service catalog and `$metadata`. It never reads business data.
 - **Rules for the next agent.** `AGENTS.md` points to `TESTING.md`, `CODING.md` (Clean Core levels, the policy for deprecated APIs), the Fiori design guidelines, and any prototype `DESIGN.md`, and lists what needs approval: dependencies, CI, credentials, and anything that writes to an SAP system.
 
 It asks one round of questions and waits for the answers, unless you authorize it to run on its defaults. It never commits, pushes, deploys, or changes GitHub settings without your approval.

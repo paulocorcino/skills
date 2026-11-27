@@ -24,7 +24,7 @@ Practical rules for front-end and BTP:
     - `ACTIVE` → Level A.
     - `DEPRECATED` → still released until decommissioned. Existing use stays, with an ADR naming the successor and the exit trigger ("migrate when `<successor>` is available on our release"); new code prefers the successor when `npm run sap:discover -- catalog` lists it on our system.
     - Not in the Hub → not a published released API (SAP-internal or custom): Level B or C, ADR required.
-    - The Hub describes S/4HANA Cloud Public Edition; on Private Cloud and on-premise, the system's catalog and `$metadata` decide what is available.
+    - Read the line for the target backend's edition: the Hub lists Public Cloud APIs and on-premise / Private Cloud APIs (`OP_<service>_0001`) separately, and their state can differ. The system's catalog and `$metadata` decide what is installed on our system.
 - For ABAP extensions, check object release state per release in SAP's Cloudification Repository (`github.com/SAP/abap-atc-cr-cv-s4hc`, `src/objectReleaseInfo_<release>.json`).
 - **Never copy and modify a standard app.** Extend via adaptation projects, key user adaptation, or Fiori elements extension points (flexible programming model, building blocks, controller extensions).
 - New business logic and integrations live **side-by-side** (CAP/BTP) or on-stack in ABAP Cloud, never in the front-end.

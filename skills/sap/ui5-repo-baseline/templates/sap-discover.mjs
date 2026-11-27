@@ -65,18 +65,28 @@ async function get(sys, path, accept) {
 	return response;
 }
 
+// The Hub lists S/4HANA Public Cloud APIs under their service name (package SAPS4HANACloud) and on-premise /
+// Private Cloud APIs as OP_<service>_0001 or sap-s4-OP_<service>-v1 (package S4HANAOPAPI): look up every form.
+const PACKAGE = { SAPS4HANACloud: "Public Cloud", S4HANAOPAPI: "on-premise/Private Cloud" };
+
 async function hub(names) {
 	for (const name of names) {
-		const url = `${HUB}?$filter=Name eq '${encodeURIComponent(name)}'&$format=json`;
-		const response = await fetch(url, { signal: AbortSignal.timeout(60000) });
-		const [api] = response.ok ? (await response.json()).d.results : [];
-		if (!api) {
+		const found = [];
+		for (const candidate of [name, `OP_${name}_0001`, `sap-s4-OP_${name}-v1`]) {
+			const url = `${HUB}?$filter=Name eq '${encodeURIComponent(candidate)}'&$select=Name,Title,State,Version,DeprecationDate,Successors,ParentTechnicalName&$format=json`;
+			const response = await fetch(url, { signal: AbortSignal.timeout(60000) });
+			found.push(...(response.ok ? (await response.json()).d.results : []));
+		}
+		if (!found.length) {
 			console.log(`${name}\tNOT IN HUB\t(not a published released API: Clean Core level B/C, needs an ADR)`);
 			continue;
 		}
-		const since = api.State === "DEPRECATED" ? ` since ${api.DeprecationDate?.slice(0, 10)}` : "";
-		const successor = api.Successors ? `\tsuccessor ${api.Successors}` : "";
-		console.log(`${name}\t${api.State}${since}\tv${api.Version}\t${api.Title}${successor}\t(${api.ServiceUrl ?? ""})`);
+		for (const api of found) {
+			const since = api.State === "DEPRECATED" && api.DeprecationDate ? ` since ${api.DeprecationDate.slice(0, 10)}` : "";
+			const successor = api.Successors ? `\tsuccessor ${api.Successors}` : "";
+			const edition = PACKAGE[api.ParentTechnicalName] ?? api.ParentTechnicalName;
+			console.log(`${name}\t${api.Name}\t${edition}\t${api.State}${since}\tv${api.Version}\t${api.Title}${successor}`);
+		}
 	}
 }
 
