@@ -18,7 +18,7 @@ The build chain (`prototype-ui5`, `ui5-repo-baseline`, `ui5-ts-migration`) deliv
 
 - **Standard**: a standard app, configuration or key-user extensibility covers it. Record the app ID or configuration and its source.
 - **Build**: a UI5 app inside the chain. Record screens, rules and acceptance scenarios. A Build beyond the chain's reach (offline, hosted outside the launchpad, native or MDK) says so and is a rabbit hole until a proof shows the chain carries it.
-- **Dependency**: backend work (an OData service, CDS view, RAP object, BAdI, workflow configuration, role, BTP service, integration), tagged by **WRICEF** type, or *Config* when no development is needed. Record the contract the UI needs as a hypothesis.
+- **Dependency**: backend work (an OData service, CDS view, RAP object, UI annotations in a CDS metadata extension, BAdI, workflow configuration, role, BTP service, integration), tagged by **WRICEF** type, or *Config* when no development is needed. Record the contract the UI needs as a hypothesis.
 - **Out**: one line of negative scope.
 
 A Build with no service behind it is two needs: the Build and its Dependency. A class that waits on an open item says so (*Standard if O3 confirms, else Build*).
@@ -73,7 +73,7 @@ Walk them in dependency order; fit-to-standard settles what the later themes sti
 - **Information needs**: the **information matrix**: per persona, what they must see to decide and each action they take, in their words; what they would refuse to decide without; essential or nice to have.
 - **Data & services**: the evidence pass maps each matrix line to its SAP object, field and OData service, entity and property; this is research, never a question. The field often sits outside the main object (account assignment, texts, attachments, workflow history). Build needs get their **OData contract** per [DATA.md](DATA.md). Also master data ownership and volumes.
 - **States & rules**: statuses and transitions, approvals, validations, exceptions, notifications, concurrent users.
-- **Experience**: floorplan family (freestyle by default), key screens, navigation in and out, mobile or offline use.
+- **Experience**: floorplan family (freestyle by default), key screens, navigation in and out, mobile or offline use. A Fiori elements floorplan on RAP draws its layout from backend `@UI` annotations: that layer is a Dependency, and local annotations are a Build only as deliberate overrides.
 - **Non-functional & compliance**: volumes and performance, languages, accessibility, audit, retention. Personal data (LGPD/GDPR) is a question only for **new processing**: data SAP does not hold yet (location, photos), data leaving SAP (an e-mail carrying details, a messenger), a new store, a new purpose. Otherwise record *no new personal data processing: access through SAP roles and the company's existing policy*, and keep that assumption even when someone routes the topic elsewhere ("that is for legal").
 - **Acceptance & rollout**: given/when/then per primary flow; test data (synthetic or mocked from `$metadata`); transport path; cutover, training, and how the outcome is measured after go-live.
 
